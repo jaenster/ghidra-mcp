@@ -95,7 +95,12 @@ public class CommandDispatcher {
             return rejected;
         }
 
-        if (READ_COMMANDS.contains(commandType)) {
+        // A script the caller declares read-only (extraction walks that never open a
+        // transaction) runs on the read pool, in parallel with other reads, instead of
+        // holding the write lock for its whole run. handleExecuteScript checks the claim.
+        boolean readOnlyScript = "execute_script".equals(commandType)
+                && params.has("readOnly") && params.get("readOnly").getAsBoolean();
+        if (READ_COMMANDS.contains(commandType) || readOnlyScript) {
             return readPool.submit(() -> runRecovering(commandType, params, false));
         } else {
             // Write command — execute synchronously under write lock

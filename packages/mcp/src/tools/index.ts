@@ -1370,6 +1370,10 @@ export const llmPowerTools: ToolDefinition[] = [
         type: 'boolean',
         description: 'Run in sandboxed mode with restricted operations (default: true)',
       },
+      readOnly: {
+        type: 'boolean',
+        description: 'The script only reads (opens no transaction). Runs on the read pool in parallel with other reads instead of taking the write lock; fails if the program was modified (default: false)',
+      },
     }
   ),
 

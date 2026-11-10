@@ -1383,6 +1383,7 @@ export class GhidraToolHandler {
             language: (params.language as 'javascript' | 'python' | undefined) || 'python',
             timeout: params.scriptTimeout as number | undefined,
             sandbox: params.sandbox as boolean | undefined,
+            readOnly: params.readOnly as boolean | undefined,
           },
           timeout,
         };

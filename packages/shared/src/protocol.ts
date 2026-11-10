@@ -595,6 +595,8 @@ export interface ExecuteScriptCommand extends BaseCommand {
     language?: 'javascript' | 'python';
     timeout?: number;
     sandbox?: boolean;
+    /** Only reads: runs on the worker's read pool; the worker fails it if the program changed. */
+    readOnly?: boolean;
   };
 }
 

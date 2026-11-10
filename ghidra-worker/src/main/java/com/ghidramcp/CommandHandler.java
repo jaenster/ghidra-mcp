@@ -1329,6 +1329,8 @@ public class CommandHandler {
         String language = getString(params, "language", "python");
         int timeout = getInt(params, "timeout", 30);
         boolean sandbox = getBoolean(params, "sandbox", true);
+        boolean readOnly = getBoolean(params, "readOnly", false);
+        long modBefore = readOnly && engine.getProgram() != null ? engine.getProgram().getModificationNumber() : 0;
 
         if (code == null && filePath == null) {
             throw new IllegalArgumentException("code or filePath is required");
@@ -1357,6 +1359,14 @@ public class CommandHandler {
                 code = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(filePath)));
             }
             scriptResult = engine.executeScript(code, timeout, sandbox);
+        }
+
+        // A read-only script ran under the read lock, beside other readers: one that changed
+        // the program broke that contract. Fail loudly so the caller drops the flag.
+        if (readOnly && engine.getProgram() != null && engine.getProgram().getModificationNumber() != modBefore) {
+            throw new IllegalStateException("execute_script with readOnly=true modified the program "
+                    + "(modification number " + modBefore + " -> " + engine.getProgram().getModificationNumber()
+                    + "); run it without readOnly");
         }
 
         return gson.toJsonTree(scriptResult).getAsJsonObject();
